@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>firoz auto Parts Shop</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #1b1b1b;
+            color: #fff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+        }
+
+        header .cart {
+            font-size: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            background: #2c2c2c;
+            color: #fff;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 0.5rem;
+            border-radius: 5px;
+            border: none;
+            width: 200px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 2rem;
+        }
+
+        .product {
+            background: #fff;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .product:hover {
+            transform: translateY(-5px);
+        }
+
+        .product img {
+            width: 100%;
+            max-width: 150px;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #d62828;
+        }
+
+        .cart-items {
+            margin: 1rem 2rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ccc;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .quantity-controls button {
+            background: #555;
+            padding: 0.3rem 0.5rem;
+        }
+
+        .quantity-controls span {
+            padding: 0 0.5rem;
+        }
+
+        #checkout-summary {
+            background: #fff;
+            margin: 1rem 2rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        #checkout-summary .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ccc;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        #checkout-summary img {
+            width: 50px;
+            height: 50px;
+            margin-right: 10px;
+            border-radius: 5px;
+            vertical-align: middle;
+        }
+
+        #upi-info {
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            margin: 0.5rem 0;
+            font-weight: bold;
+        }
+
+        #thank-you {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 2rem;
+            display: none;
+        }
+
+        @media(max-width:600px) {
+            .filters {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .cart-item,
+            #checkout-summary .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            #checkout-summary {
+                margin: 1rem;
+            }
+
+            .products {
+                padding: 1rem;
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🚗 Firoz Auto Parts Shop</h1>
+        <div class="cart">🛒 Cart: <span id="cart-count">0</span> items</div>
+    </header>
+
+    <div class="filters">
+        <input type="text" id="search" placeholder="Search parts...">
+        <select id="category-filter">
+            <option value="All">All Categories</option>
+            <option value="Engine">Engine</option>
+            <option value="Filters">Filters</option>
+            <option value="Brakes">Brakes</option>
+            <option value="Battery">Battery</option>
+        </select>
+    </div>
+
+    <main>
+        <div class="products" id="products"></div>
+
+        <h2 style="padding:0 2rem;">Your Cart</h2>
+        <div class="cart-items" id="cart-items"></div>
+        <h3 style="padding:0 2rem;">Subtotal: ₹<span id="cart-total">0</span></h3>
+        <button id="checkout-btn" style="margin:0 2rem; padding:0.7rem 1.5rem;">Checkout</button>
+
+        <div id="checkout-summary">
+            <h2>Order Summary</h2>
+            <div id="order-items"></div>
+            <h3>Subtotal: ₹<span id="order-subtotal">0</span></h3>
+            <h3>GST (18%): ₹<span id="order-gst">0</span></h3>
+            <h3>Shipping: ₹<span id="order-shipping">50</span></h3>
+            <h2>Total Payable: ₹<span id="order-total">0</span></h2>
+            <div id="upi-info">Pay via UPI: <strong>yourupiid@bank</strong></div>
+            <button id="whatsapp-btn">Order via WhatsApp</button>
+            <button id="confirm-btn">Confirm Order</button>
+            <button onclick="closeCheckout()">Close</button>
+        </div>
+
+        <div id="thank-you">
+            <h2>Thank you for your order!</h2>
+            <p>Your order has been successfully placed.</p>
+            <button onclick="closeThankYou()">Close</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Car Spare Parts Shop</p>
+    </footer>
+
+    <script>
+        const products = [
+            { id: 1, name: "Brake Pads", price: 700, category: "Brakes", image: "https://hips.hearstapps.com/hmg-prod/images/gettyimages-184331873-1555447463.jpg?crop=0.670xw:1.00xh;0.149xw,0&resize=1200:*" },
+            { id: 2, name: "Car Battery", price: 4500, category: "Battery", image: "https://www.moxikart.com/assets/images/fairdealbattery/battery/226_exide-eezy-egrid700-65ah-battery-min.jpg" },
+            { id: 3, name: "Oil Filter", price: 700, category: "Filters", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTo2HODrzdiuQFDj7TW0t4VXfALdzrB99zBgQ&s" },
+            { id: 4, name: "Air Filter", price: 800, category: "Filters", image: "https://4.imimg.com/data4/BR/ME/MY-1751947/fdfdf-500x500.jpg" },
+            { id: 5, name: "Spark Plugs", price: 60000, category: "Engine", image: "https://images.stockcake.com/public/8/5/a/85abca39-ce1b-4a58-bc03-862b8c30e132_large/complex-car-engine-stockcake.jpg" },
+            { id: 6, name: "Brake Discs", price: 1400, category: "Brakes", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMeebFKwXhmb7F1dRoJZKLbwb886PQVgYOFw&s" },
+            { id: 7, name: "Engine Oil", price: 1500, category: "Engine", image: "https://cdn.moglix.com/p/WTH9S9PPIsWfG-xxlarge.jpg" }
+
+        ];
+
+        let cart = [];
+        const yourWhatsAppNumber = "917860204030"; // Replace with your number
+        const upiID = "yourupiid@bank"; // Replace with your UPI ID
+        const shippingCharge = 50; // Flat shipping
+
+        const productsContainer = document.getElementById("products");
+        const cartCount = document.getElementById("cart-count");
+        const cartItemsContainer = document.getElementById("cart-items");
+        const cartTotal = document.getElementById("cart-total");
+        const searchInput = document.getElementById("search");
+        const categoryFilter = document.getElementById("category-filter");
+        const checkoutBtn = document.getElementById("checkout-btn");
+        const checkoutSummary = document.getElementById("checkout-summary");
+        const orderItems = document.getElementById("order-items");
+        const orderSubtotal = document.getElementById("order-subtotal");
+        const orderGST = document.getElementById("order-gst");
+        const orderShipping = document.getElementById("order-shipping");
+        const orderTotal = document.getElementById("order-total");
+        const confirmBtn = document.getElementById("confirm-btn");
+        const whatsappBtn = document.getElementById("whatsapp-btn");
+        const thankYou = document.getElementById("thank-you");
+        const upiInfo = document.getElementById("upi-info");
+
+        function displayProducts(list) {
+            productsContainer.innerHTML = "";
+            if (list.length === 0) { productsContainer.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>No products found.</p>"; return; }
+            list.forEach(product => {
+                const div = document.createElement("div"); div.classList.add("product");
+                div.innerHTML = `<img src="${product.image}" alt="${product.name}"><h3>${product.name}</h3><p>Category: ${product.category}</p><p>Price: ₹${product.price}</p><button onclick="addToCart(${product.id})">Add to Cart</button>`;
+                productsContainer.appendChild(div);
+            });
+        }
+
+        function addToCart(id) { const p = products.find(pr => pr.id === id); const existing = cart.find(c => c.id === id); if (existing) { existing.quantity += 1; } else { cart.push({ ...p, quantity: 1 }); } updateCart(); }
+        function removeFromCart(id) { cart = cart.filter(c => c.id !== id); updateCart(); }
+        function changeQuantity(id, delta) { const c = cart.find(ci => ci.id === id); if (c) { c.quantity += delta; if (c.quantity < 1) removeFromCart(id); updateCart(); } }
+        function updateCart() { cartCount.textContent = cart.reduce((acc, it) => acc + it.quantity, 0); cartItemsContainer.innerHTML = ""; let total = 0; cart.forEach(it => { total += it.price * it.quantity; const div = document.createElement("div"); div.classList.add("cart-item"); div.innerHTML = `<span>${it.name}</span><div class="quantity-controls"><button onclick="changeQuantity(${it.id}, -1)">-</button><span>${it.quantity}</span><button onclick="changeQuantity(${it.id}, 1)">+</button></div><span>₹${it.price * it.quantity}</span><button onclick="removeFromCart(${it.id})">Remove</button>`; cartItemsContainer.appendChild(div); }); cartTotal.textContent = total; }
+
+        function filterProducts() { const search = searchInput.value.toLowerCase(); const cat = categoryFilter.value; displayProducts(products.filter(p => p.name.toLowerCase().includes(search) && (cat === "All" || p.category === cat))); }
+
+        function showCheckout() { if (cart.length === 0) { alert("Cart is empty!"); return; } orderItems.innerHTML = ""; let subtotal = 0; cart.forEach(it => { subtotal += it.price * it.quantity; const div = document.createElement("div"); div.classList.add("order-item"); div.innerHTML = `<div><img src="${it.image}" alt="${it.name}"> ${it.name} (${it.category}) x${it.quantity}</div><div>₹${it.price * it.quantity}</div>`; orderItems.appendChild(div); }); const gst = Math.round(subtotal * 0.18); orderSubtotal.textContent = subtotal; orderGST.textContent = gst; orderShipping.textContent = shippingCharge; orderTotal.textContent = subtotal + gst + shippingCharge; upiInfo.style.display = "block"; checkoutSummary.style.display = "block"; }
+
+        function confirmOrder() { cart = []; updateCart(); checkoutSummary.style.display = "none"; thankYou.style.display = "block"; }
+
+        function sendWhatsAppOrder() { if (cart.length === 0) { alert("Cart is empty!"); return; } let msg = "Hello, I want to order:\n"; cart.forEach(it => { msg += `${it.name} x${it.quantity} - ₹${it.price * it.quantity}\n`; }); const subtotal = cart.reduce((acc, it) => acc + it.price * it.quantity, 0); const gst = Math.round(subtotal * 0.18); msg += `Subtotal: ₹${subtotal}\nGST: ₹${gst}\nShipping: ₹${shippingCharge}\nTotal: ₹${subtotal + gst + shippingCharge}\nUPI: ${upiID}`; const url = `https://wa.me/${yourWhatsAppNumber}?text=${encodeURIComponent(msg)}`; window.open(url, "_blank"); }
+
+        function closeCheckout() { checkoutSummary.style.display = "none"; }
+        function closeThankYou() { thankYou.style.display = "none"; }
+
+        searchInput.addEventListener("input", filterProducts);
+        categoryFilter.addEventListener("change", filterProducts);
+        checkoutBtn.addEventListener("click", showCheckout);
+        confirmBtn.addEventListener("click", confirmOrder);
+        whatsappBtn.addEventListener("click", sendWhatsAppOrder);
+
+        displayProducts(products);
+    </script>
+
+</body>
+
+</html>
